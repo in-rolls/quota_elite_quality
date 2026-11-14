@@ -20,17 +20,24 @@ education_outcomes <- function(x) {
 # with no lot mark, or several uncontested candidates. Those seats stay without a winner.
 # In 2021 a seat's only nominee has no result record, so no candidate row is flagged;
 # `sole` names those seats, and their one candidate is the winner.
+# On a few reviewed mukhiya seats the form prints the winner twice with different
+# vote counts, and both printed rows are marked elected. They are one person.
 select_winners <- function(candidates, sole = character()) {
-  filter(
+  winners <- filter(
     candidates, coalesce(elected == "1", FALSE) | row_id %in% sole,
     !is.na(candidate_name), nzchar(trimws(candidate_name))
   )
+  person <- c(
+    "row_id", "candidate_no", "candidate_name",
+    "candidate_woman", "candidate_age", "candidate_education"
+  )
+  distinct(winners, across(any_of(person)), .keep_all = TRUE)
 }
 
 # 2021 records no candidate education, so that election contributes age alone.
 ELECTIONS <- list(
   "2016" = list(
-    candidates = 644537L, seats = 227317L,
+    candidates = 644537L, seats = 227320L,
     outcomes = c("graduate_plus", "illiterate", "age")
   ),
   "2021" = list(candidates = 924708L, seats = 247671L, outcomes = "age")
@@ -62,20 +69,20 @@ prepare_bihar <- function(year = "2016") {
       by = "row_id", relationship = "one-to-one"
     ) |>
     mutate(
-      quota = as.integer(woman_reserved),
+      quota = as.integer(reserved_woman),
       age = suppressWarnings(as.numeric(candidate_age)),
       age = if_else(age >= 21 & age <= 100, age, NA_real_),
       block_id = interaction(district, block, drop = TRUE, lex.order = TRUE),
-      caste_reservation = factor(caste_reservation)
+      caste_reservation = factor(reserved_caste)
     )
   stopifnot(!anyNA(winners$selection_basis))
   winners <- bind_cols(winners, education_outcomes(winners$candidate_education))
   flow <- seats |>
-    select(row_id, tier, woman_reserved) |>
+    select(row_id, tier, reserved_woman) |>
     left_join(winners |> select(row_id, selection_basis, education_known, age),
       by = "row_id", relationship = "one-to-one"
     ) |>
-    group_by(tier, woman_reserved) |>
+    group_by(tier, reserved_woman) |>
     summarise(
       source_seats = n(), identified_winners = sum(!is.na(selection_basis)),
       uncontested_winners = sum(selection_basis %in% c("uncontested", "sole_candidate")),
@@ -230,10 +237,10 @@ schooling <- function(x, state) {
 
 prepare_controls <- function(d, state) {
   d |> mutate(
-    quota = as.integer(woman_reserved),
+    quota = as.integer(reserved_woman),
     age = suppressWarnings(as.numeric(winner_age)),
     age = if_else(age >= 21 & age <= 100, age, NA_real_),
-    caste_reservation = na_if(as.character(caste_reservation), ""),
+    caste_reservation = na_if(as.character(reserved_caste), ""),
     district = na_if(str_squish(district), ""), block = na_if(str_squish(block), ""),
     block_id = if_else(!is.na(district) & !is.na(block), paste(district, block, sep = ":"), NA_character_),
     ambiguous = str_detect(

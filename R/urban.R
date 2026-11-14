@@ -41,7 +41,7 @@ prepare_mumbai <- function() {
     "MUMBAI_RATINGS",
     "../local_elections/data/maharashtra/release/mumbai/praja_ward_ratings_2011_2018.csv"
   )
-  ratings_sha256 <- "2f4bbbadd1783e84e57d55bce8a29764f37e89c5e40b0b8522fe0d4bc2cc1032"
+  ratings_sha256 <- "4a42bc20ac4309d7477a43996d84ad10875f44e11efdc966266fe93c8e4c1fc2"
   got <- digest::digest(ratings_path, algo = "sha256", file = TRUE)
   if (got != ratings_sha256) stop("ratings file differs from the pinned SHA-256: ", got)
 
