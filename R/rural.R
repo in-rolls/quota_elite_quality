@@ -45,8 +45,7 @@ ELECTIONS <- list(
 
 prepare_bihar <- function(year = "2016") {
   election <- ELECTIONS[[year]]
-  source_dir <- Sys.getenv("LOCAL_ELECTIONS_MASTER", "../local_elections/data/master")
-  paths <- file.path(source_dir, c("candidates_bihar.parquet", "master_bihar.parquet"))
+  paths <- file.path(master_dir(), c("candidates_bihar.parquet", "master_bihar.parquet"))
   candidates <- read_parquet(paths[1]) |>
     as_tibble() |>
     filter(.data$year == as.integer(.env$year))
@@ -140,8 +139,6 @@ run_bihar <- function(year = "2016", prepared = prepare_bihar(year)) {
 }
 
 # Uttar Pradesh, Rajasthan and Kerala ----
-
-master_dir <- function() Sys.getenv("LOCAL_ELECTIONS_MASTER", "../local_elections/data/master")
 
 read_seats <- function(state) {
   path <- file.path(master_dir(), paste0("master_", state, ".parquet"))

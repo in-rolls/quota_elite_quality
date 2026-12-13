@@ -26,8 +26,10 @@ no_earnings <- function(x, social_work = c("occupation", "missing")) {
   out
 }
 
+master_dir <- function() Sys.getenv("LOCAL_ELECTIONS_MASTER", "../local_elections/data/master")
+
 check_inputs <- function() {
-  master_directory <- Sys.getenv("LOCAL_ELECTIONS_MASTER", "../local_elections/data/master")
+  master_directory <- master_dir()
   inputs <- readr::read_csv("evidence/analysis_inputs.csv", show_col_types = FALSE)
   for (i in seq_len(nrow(inputs))) {
     path <- inputs$path[i]
@@ -38,7 +40,7 @@ check_inputs <- function() {
     actual <- digest::digest(path, algo = "sha256", file = TRUE)
     if (actual != inputs$sha256[i]) stop("Input changed; review before updating the manifest: ", path)
   }
-  cat("All analysis input hashes match.\n")
+  cli::cli_alert_success("All {nrow(inputs)} analysis input hashes match.")
 
   state_sources <- jsonlite::read_json(file.path(dirname(master_directory), "sources.json"))
   for (i in which(!is.na(inputs$state_source_provider))) {
@@ -47,7 +49,7 @@ check_inputs <- function() {
       stop("State input revision changed; review the rebuilt results: ", provider)
     }
   }
-  cat("UP and Rajasthan source revisions match the shared pipeline.\n")
+  cli::cli_alert_success("UP and Rajasthan source revisions match the shared pipeline.")
 }
 
 source("R/rural.R")

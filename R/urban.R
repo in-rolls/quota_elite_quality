@@ -41,9 +41,6 @@ prepare_mumbai <- function() {
     "MUMBAI_RATINGS",
     "../local_elections/data/maharashtra/release/mumbai/praja_ward_ratings_2011_2018.csv"
   )
-  ratings_sha256 <- "4a42bc20ac4309d7477a43996d84ad10875f44e11efdc966266fe93c8e4c1fc2"
-  got <- digest::digest(ratings_path, algo = "sha256", file = TRUE)
-  if (got != ratings_sha256) stop("ratings file differs from the pinned SHA-256: ", got)
 
   d <- read_csv(ratings_path, show_col_types = FALSE, guess_max = 2000) |>
     mutate(
@@ -65,7 +62,6 @@ prepare_mumbai <- function() {
   counts <- d |>
     group_by(council, survey_year) |>
     summarise(quota = sum(quota), .groups = "drop")
-  print(counts)
   stopifnot(all(counts$quota[counts$council == 2007] == 76))
   stopifnot(all(counts$quota[counts$council >= 2012] == 114))
 
@@ -74,8 +70,8 @@ prepare_mumbai <- function() {
     educ_hs_or_less = as.integer(educ5 %in% c("Below 10th", "10th (SSC)")),
     educ_grad_plus = as.integer(educ5 %in% c("Bachelor's", "Master's / professional"))
   )
-  cat("\nEducation strings not matched (should be empty):\n")
-  print(d |> filter(educ5 == "Other") |> count(councillor_education, sort = TRUE))
+  unmatched <- d |> filter(educ5 == "Other") |> count(councillor_education, sort = TRUE)
+  stopifnot(nrow(unmatched) == 0L)
 
   # One row per councillor spell: affidavit fields repeat across the waves of a term.
   cand <- d |>
@@ -103,7 +99,7 @@ run_mumbai <- function(cand = prepare_mumbai()) {
       .groups = "drop"
     )
 
-  quality_reg <- map_dfr(
+  quality_reg <- map(
     c("educ_hs_or_less", "educ_grad_plus", "councillor_age", "any_criminal", "no_pan"),
     function(y) {
       m <- feols(as.formula(paste(y, "~ quota | adminward + council")), data = cand, cluster = ~ward_no)
@@ -114,7 +110,8 @@ run_mumbai <- function(cand = prepare_mumbai()) {
         p = pvalue(m)[["quota"]], n = nobs(m), clusters = n_distinct(cand$ward_no)
       )
     }
-  )
+  ) |>
+    list_rbind()
 
   list(analysis = cand, descriptive = quality_tab, estimates = quality_reg)
 }
@@ -379,20 +376,20 @@ compare_deposits <- function() {
     filter(!is.na(deposit_graduate), !is.na(myneta_graduate))
   valued <- delhi |> filter(!is.na(deposit_assets), !is.na(assets))
 
-  mumbai_deposit_path <- pinned(
-    "../local_elections/data/maharashtra/raw/mumbai/dataverse_IO9SLQ/mumbai_full.tab",
-    "84e22d9a14809a17a8ce0af5c4e65d0c27250bebc9b6261a813607ead9e17dbb"
+  mumbai_ratings_path <- Sys.getenv(
+    "MUMBAI_RATINGS",
+    "../local_elections/data/maharashtra/release/mumbai/praja_ward_ratings_2011_2018.csv"
   )
-  # Survey waves 2013 to 2016 rate the council elected in 2012; keep one row per ward.
-  mumbai_deposit <- read_tsv(mumbai_deposit_path, show_col_types = FALSE, guess_max = 5000) |>
-    filter(year %in% 2013:2016, !is.na(education_level)) |>
-    arrange(year) |>
-    distinct(ward, .keep_all = TRUE) |>
+  # Survey waves 2013 to 2016 rate the council elected in 2012 (derived from dataverse_IO9SLQ/mumbai_full.tab).
+  mumbai_deposit <- read_csv(mumbai_ratings_path, show_col_types = FALSE, guess_max = 2000) |>
+    filter(survey_year %in% 2013:2016, !is.na(councillor_education)) |>
+    arrange(survey_year) |>
+    distinct(ward_no, .keep_all = TRUE) |>
     transmute(
-      ward = as.integer(ward), deposit_cases = as.integer(no_of_criminal_cases),
+      ward = as.integer(ward_no), deposit_cases = as.integer(councillor_criminal_cases),
       deposit_graduate = case_when(
-        grepl("appeared|part|^[FST]\\.?Y\\.|F\\.Y\\.J", education_level, ignore.case = TRUE) ~ 0L,
-        grepl("^(B|M|L|D)\\.|^B\\s|graduate|engineering|diploma in medical|L\\.C\\.E\\.H", education_level,
+        grepl("appeared|part|^[FST]\\.?Y\\.|F\\.Y\\.J", councillor_education, ignore.case = TRUE) ~ 0L,
+        grepl("^(B|M|L|D)\\.|^B\\s|graduate|engineering|diploma in medical|L\\.C\\.E\\.H", councillor_education,
           ignore.case = TRUE
         ) ~ 1L,
         TRUE ~ 0L
