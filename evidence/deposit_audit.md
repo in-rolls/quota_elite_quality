@@ -10,7 +10,7 @@
 | CPS, Mumbai 2012 council (doi:10.7910/DVN/IO9SLQ) | Graduate or not | 163 | 95.7% | 58.1% |
 | CPS, Mumbai 2012 council | Pending cases, exact | 166 | 94.6% | |
 
-The Delhi 2012 education values carry no information about the winners they are attached to: agreement is what random assignment would give. The same rows' declared assets match MyNeta almost exactly, so the rows refer to the right people and only the education field is affected. The deposit's five-level `edu_recoded` is a direct recode of the education labels in the `local_elections` 2012 file, which has the same problem. For the Delhi 2017 winners, the same labels agree with MyNeta for 261 of 262 jointly classified winners (computed by `R/urban.R`). The Mumbai deposit agrees with MyNeta on both fields.
+Delhi 2012 graduate classifications agree with MyNeta at close to the shuffled rate. The near-exact match on declared assets makes widespread mismatching of winners less likely. The deposit's five-level `edu_recoded` is a direct recode of the education labels in the `local_elections` 2012 file, which has the same problem. For the Delhi 2017 winners, the same labels agree with MyNeta for 261 of 262 jointly classified winners (computed by `R/urban.R`). The Mumbai deposit agrees with MyNeta on both fields.
 
 The deposit's AJPS do-file uses `edu_recoded` for 2012 and 2017 winners in Table A.12. The 2012 values are not a row offset of the right ones: shifting the legacy file by up to 40 rows in either direction never matches more than 19% of winners' MyNeta education labels exactly, against 11% with no shift (computed by `R/urban.R`). Where they came from remains unknown. MyNeta summarizes self-declared affidavits; the scans have not been re-read.
 

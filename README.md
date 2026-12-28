@@ -28,11 +28,11 @@ The manuscript reviews evidence on officials' qualifications, candidate selectio
 
 ## Occupation, assets and the literature
 
-Reserved-seat winners are far more likely to report no occupation in Rajasthan, Kerala and Delhi, including settings with small estimated education differences, and declare fewer assets in Rajasthan and Uttar Pradesh. [Estimates](manuscript/main.pdf) · [occupation coding](R/analysis.R).
+Reserved-seat winners are far more likely to report no occupation, unemployment, homemaking or study in Rajasthan, Kerala and Delhi, including settings with small estimated education differences, and declare fewer assets in Rajasthan and Uttar Pradesh. [Estimates](manuscript/main.pdf) · [occupation coding](R/analysis.R).
 
 The schooling meta-analysis combines eligible literature comparisons with this paper's estimates on an approximate SD scale, with repeated elections nested within settings. Our Bihar estimate enters once; Bamezai's citizen-standardized local RD estimate remains separate. Results and the abstract emphasize the contrast between village-head deficits and the smaller gaps in Kerala, Mumbai and Delhi. The forest plot shows separate group summaries; the overall average remains in the appendix. [Forest plots](figs/) · [study files](evidence/literature/studies/).
 
-[Deposit audit](evidence/deposit_audit.md): the Delhi 2012 education in Karekurve-Ramachandra and Lee's AJPS deposit agrees with winners' MyNeta profiles no better than chance; their Mumbai deposit agrees.
+[Deposit audit](evidence/deposit_audit.md): the Delhi 2012 education in Karekurve-Ramachandra and Lee's AJPS deposit agrees with winners' MyNeta profiles at close to the rate obtained by shuffling graduate labels; their Mumbai deposit agrees.
 
 ## Reproduce
 
@@ -57,7 +57,7 @@ The build starts in [build.R](build.R). The analysis code has five parts:
 
 The default inputs are in the sibling `../local_elections` checkout ([in-rolls/local_elections](https://github.com/in-rolls/local_elections)). Set `LOCAL_ELECTIONS_MASTER` to use a different verified master directory. Exact hashes and state source revisions are recorded in [the input manifest](evidence/analysis_inputs.csv). State repositories own collection, parsing and cross-year linkage; the central repository standardizes election events; this repository estimates reservation effects.
 
-Original source downloads, including replication deposits, may be retained in `data/` with their URLs, versions, and checksums recorded. The current replication files are already preserved in the upstream checkout.
+Original source downloads, including replication deposits, may be retained in `data/` with their URLs, versions, and checksums recorded. For the manifest files and `data/sources.json` (used to verify state revisions), use [this upstream snapshot](https://github.com/in-rolls/local_elections/tree/1ba3a96a34afc485b279220b57d1a6ea415928ff). The Mumbai deposit comparison also requires network access to the [2012 MyNeta winners table](https://www.myneta.info/bmc2012/index.php?action=show_winners&sort=default). The build checks the parsed table against its recorded hash.
 
 Preparation, estimation, missing-data bounds, plots, tests, and manuscript tables share R objects in one build process. Tables use `knitr::kable()` directly; the literature appendix has a formatted LaTeX include in [tabs](tabs/). The build saves [figures](figs/) and [the manuscript](manuscript/main.pdf). It does not save prepared datasets, result CSVs, or session logs.
 
