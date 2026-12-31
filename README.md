@@ -88,3 +88,7 @@ There is no hosted CI because the inputs live outside this repository. Local che
 _Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
 
 <!-- adjacent:end -->
+
+## UP reservation sensitivity
+
+[Check the UP graduate gap against printed seat categories](audits/up_returns/README.md)
