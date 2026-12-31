@@ -21,6 +21,9 @@ testthat::test_that("Delhi winners conserve seats and match the official 2012 sc
   roster <- delhi_2012_roster()
   testthat::expect_equal(sum(roster$quota), 138L)
   x <- d |> dplyr::filter(year == 2012)
+  # The SEC's 2012 district election officer notification puts New Ashok Nagar in Trilokpuri.
+  testthat::expect_equal(x$assembly_id[x$ward_number == "212"], 55)
+  testthat::expect_equal(as.integer(table(x$assembly_id)), rep(4L, 68))
   matched <- match(as.integer(x$ward_number), roster$ward_number)
   testthat::expect_equal(x$quota, roster$quota[matched])
   testthat::expect_equal(x$caste_reservation, roster$caste_reservation[matched])
