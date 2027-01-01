@@ -88,3 +88,9 @@ There is no hosted CI because the inputs live outside this repository. Local che
 _Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
 
 <!-- adjacent:end -->
+
+## Sensitivity to Uttar Pradesh reservation records
+
+In 2010, winners in reserved seats were about 13.1 percentage points less likely to be graduates than winners in open seats in the same district. All three readings give nearly the same estimate.
+
+[Compare the original coding, five verified corrections and all linked returns](audits/up_returns/README.md).
