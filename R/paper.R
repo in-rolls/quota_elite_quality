@@ -190,6 +190,7 @@ economic_table <- function() {
 # Figures ----
 
 render_figures <- function(report) {
+  combined <- report$meta$combined
   rural <- report$rural
   bihar <- filter(rural, state == "Bihar")
 

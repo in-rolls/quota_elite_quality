@@ -20,3 +20,10 @@ testthat::test_that("reserved-seat winners are younger on average in every setti
   testthat::expect_true(all(delhi$estimate[delhi$outcome == "age"] < 0))
   testthat::expect_lt(mumbai$coef_quota[mumbai$outcome == "councillor_age"], 0)
 })
+
+testthat::test_that("the inventory parses and both Delhi audit inputs are pinned", {
+  fields <- utils::count.fields("evidence/data_inventory.csv", sep = ",", quote = '"')
+  testthat::expect_true(all(fields == 8L))
+  inputs <- readr::read_csv("evidence/analysis_inputs.csv", show_col_types = FALSE)
+  testthat::expect_true(all(c("varun_datasetfull.tab", "winners_2012.json.gz") %in% basename(inputs$path)))
+})
