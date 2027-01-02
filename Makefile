@@ -1,7 +1,7 @@
 .PHONY: restore paper lint format test check manuscript
 
 restore:
-	Rscript -e 'renv::restore(prompt = FALSE)'
+	Rscript -e 'if (!nzchar(Sys.getenv("RENV_PROJECT"))) stop("renv did not load; nothing was installed"); renv::restore(prompt = FALSE)'
 
 paper manuscript:
 	Rscript build.R
